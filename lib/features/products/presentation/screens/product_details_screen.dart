@@ -101,7 +101,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: Colors.black.withOpacity(0.1),
                 blurRadius: 8,
               ),
             ],
@@ -122,7 +122,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: Colors.black.withOpacity(0.1),
                       blurRadius: 8,
                     ),
                   ],
@@ -153,7 +153,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Colors.black.withOpacity(0.1),
                   blurRadius: 8,
                 ),
               ],
@@ -177,13 +177,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             height: 300,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.lightGold.withValues(alpha: 0.3),
+              color: AppColors.lightGold.withOpacity(0.3),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
               Icons.inventory_2_outlined,
               size: 100,
-              color: AppColors.darkGreen.withValues(alpha: 0.3),
+              color: AppColors.darkGreen.withOpacity(0.3),
             ),
           ),
           const SizedBox(height: 16),
@@ -198,10 +198,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   width: isSelected ? 60 : 50,
                   height: isSelected ? 60 : 50,
                   decoration: BoxDecoration(
-                    color: AppColors.lightGold.withValues(alpha: 0.3),
+                    color: AppColors.lightGold.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isSelected ? AppColors.darkGreen : Colors.transparent,
+                      color:
+                          isSelected ? AppColors.darkGreen : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -263,7 +264,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   final filled = i < rating.floor();
                   final half = !filled && i < rating && rating - i >= 0.5;
                   return Icon(
-                    half ? Icons.star_half : filled ? Icons.star : Icons.star_border,
+                    half
+                        ? Icons.star_half
+                        : filled
+                            ? Icons.star
+                            : Icons.star_border,
                     size: 18,
                     color: AppColors.gold,
                   );
@@ -308,7 +313,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: AppColors.error,
                     borderRadius: BorderRadius.circular(4),
@@ -411,10 +417,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       color: Colors.white,
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(16),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'البائع',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
@@ -484,9 +490,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   backgroundColor: AppColors.darkGreen,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text(
-                  'أضف للسلة - Add to Cart',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                child: const FittedBox(
+                  child: Text(
+                    'أضف للسلة - Add to Cart',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),

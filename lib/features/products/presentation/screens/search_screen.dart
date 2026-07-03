@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/saudi_theme.dart';
 import '../../../../cubits/shopping_cubit.dart';
@@ -30,49 +31,45 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.darkGreen,
-        foregroundColor: Colors.white,
-        title: const Text('بحث · Search'),
-        centerTitle: true,
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        title: Container(
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: TextField(
+            controller: _searchController,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Search for products...',
+              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+              prefixIcon: const Icon(Icons.search, color: Colors.black54),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: (value) {
+              setState(() => _query = value);
+              context.read<ProductCubit>().searchProducts(value);
+            },
+          ),
+        ),
       ),
       body: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: AppColors.darkGreen,
-            child: TextField(
-              controller: _searchController,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Search products...',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
-                prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.7)),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.white),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.15),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              ),
-              onChanged: (value) {
-                setState(() => _query = value);
-                context.read<ProductCubit>().searchProducts(value);
-              },
-            ),
-          ),
           Expanded(
             child: _query.isEmpty
-                ? _SearchSuggestions()
+                ? _EnhancedSearchSuggestions()
                 : BlocBuilder<ProductCubit, ProductState>(
                     builder: (context, state) {
                       if (state is ProductLoading) {
@@ -80,16 +77,19 @@ class _SearchScreenState extends State<SearchScreen> {
                       }
                       if (state is ProductLoaded) {
                         final products = state.products
-                            .where((p) => p.name.toLowerCase().contains(_query.toLowerCase()))
+                            .where((p) => p.name
+                                .toLowerCase()
+                                .contains(_query.toLowerCase()))
                             .toList();
                         if (products.isEmpty) {
                           return _NoResults(query: _query);
                         }
-                        return ListView.builder(
+                        return ListView.separated(
                           padding: const EdgeInsets.all(16),
                           itemCount: products.length,
+                          separatorBuilder: (_, __) => const Divider(height: 24),
                           itemBuilder: (context, index) {
-                            return _SearchResultCard(
+                            return _EnhancedSearchResultTile(
                               product: products[index],
                             );
                           },
@@ -98,124 +98,6 @@ class _SearchScreenState extends State<SearchScreen> {
                       return const SizedBox.shrink();
                     },
                   ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchSuggestions extends StatelessWidget {
-  final List<String> _suggestions = [
-    'Mobile phones',
-    'Laptops',
-    'Headphones',
-    'Smart watches',
-    'Cameras',
-    'Gaming',
-    'Tablets',
-    'Accessories',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Popular Searches',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _suggestions.map((s) {
-              return GestureDetector(
-                onTap: () {},
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.lightGold,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.accentGold),
-                  ),
-                  child: Text(
-                    s,
-                    style: const TextStyle(
-                      color: AppColors.darkGreen,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Categories',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 4,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            children: [
-              _CategoryTile(icon: Icons.devices, label: 'Electronics'),
-              _CategoryTile(icon: Icons.checkroom, label: 'Fashion'),
-              _CategoryTile(icon: Icons.home, label: 'Home'),
-              _CategoryTile(icon: Icons.sports_esports, label: 'Gaming'),
-              _CategoryTile(icon: Icons.face, label: 'Beauty'),
-              _CategoryTile(icon: Icons.toys, label: 'Toys'),
-              _CategoryTile(icon: Icons.restaurant, label: 'Food'),
-              _CategoryTile(icon: Icons.more_horiz, label: 'More'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _CategoryTile({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {},
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.lightGold.withValues(alpha: 0.5),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: AppColors.darkGreen),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -236,7 +118,7 @@ class _NoResults extends StatelessWidget {
           Icon(
             Icons.search_off,
             size: 64,
-            color: AppColors.darkGreen.withValues(alpha: 0.3),
+            color: AppColors.darkGreen.withOpacity(0.3),
           ),
           const SizedBox(height: 16),
           Text(
@@ -261,50 +143,109 @@ class _NoResults extends StatelessWidget {
   }
 }
 
-class _SearchResultCard extends StatelessWidget {
-  final Product product;
-  const _SearchResultCard({required this.product});
-
-  void _addToCart(BuildContext context) {
-    context.read<ShoppingCubit>().addToCart(
-          models.Product(
-            id: product.id,
-            name: product.name,
-            category: product.category,
-            price: product.price,
-            imageUrl: product.imageUrl,
-            stock: product.stock,
+class _EnhancedSearchSuggestions extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 24, 16, 12),
+            child: Text(
+              'Trending Searches',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
           ),
-        );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${product.name} added to cart'),
-        backgroundColor: AppColors.darkGreen,
+          _buildTrendingItem('iPhone 15 Pro Max', Icons.trending_up),
+          _buildTrendingItem('PlayStation 5', Icons.trending_up),
+          _buildTrendingItem('AirPods Pro', Icons.trending_up),
+          _buildTrendingItem('Nike Air Max', Icons.trending_up),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 24, 16, 12),
+            child: Text(
+              'Popular Categories',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            childAspectRatio: 2.5,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            children: [
+              _buildCategoryCard('Electronics', Icons.devices, Colors.blue),
+              _buildCategoryCard('Fashion', Icons.checkroom, Colors.pink),
+              _buildCategoryCard('Home', Icons.home, Colors.orange),
+              _buildCategoryCard('Beauty', Icons.face, Colors.purple),
+            ],
+          ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildTrendingItem(String text, IconData icon) {
+    return ListTile(
+      leading: Icon(icon, color: Colors.grey, size: 20),
+      title: Text(text, style: const TextStyle(fontSize: 14)),
+      trailing: const Icon(Icons.north_west, color: Colors.grey, size: 16),
+      onTap: () {},
+    );
+  }
+
+  Widget _buildCategoryCard(String label, IconData icon, Color color) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: color.withOpacity(0.05),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.1)),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              color: color.withOpacity(0.8),
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EnhancedSearchResultTile extends StatelessWidget {
+  final Product product;
+  const _EnhancedSearchResultTile({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => context.push('/products/${product.id}'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: 90,
+            height: 90,
             decoration: BoxDecoration(
-              color: AppColors.lightGold.withValues(alpha: 0.3),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade200),
             ),
-            child: const Icon(Icons.inventory_2_outlined, color: AppColors.darkGreen),
+            child: const Icon(Icons.image, color: Colors.grey),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,22 +254,52 @@ class _SearchResultCard extends StatelessWidget {
                   product.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
+                      'SAR ',
+                      style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    ),
+                    Text(
+                      product.price.toStringAsFixed(0),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'SAR ${product.price.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.darkGreen,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: const Text(
+                        'express',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.star, color: Colors.amber, size: 12),
+                    const Text(' 4.2', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  ],
                 ),
               ],
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_shopping_cart, color: AppColors.darkGreen),
-            onPressed: () => _addToCart(context),
           ),
         ],
       ),

@@ -22,7 +22,7 @@ dependencies:
   shimmer: ^3.0.0
   intl: ^0.19.0
   google_sign_in: ^6.2.0
-  shared_preferences: ^2.2.0
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -31,3 +31,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/products/
+    - figma/ecommerce design/

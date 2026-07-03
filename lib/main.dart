@@ -64,7 +64,7 @@ class NoonApp extends StatelessWidget {
         BlocProvider(create: (_) => OrderCubit()),
       ],
       child: MaterialApp.router(
-        title: 'Noon SA',
+        title: 'Capital SA',
         debugShowCheckedModeBanner: false,
         theme: SaudiTheme.theme,
         routerConfig: appRouter,

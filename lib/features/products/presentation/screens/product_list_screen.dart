@@ -139,7 +139,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.darkGreen.withValues(alpha: 0.3)),
+            Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.darkGreen.withOpacity(0.3)),
             const SizedBox(height: 16),
             const Text('No products found', style: TextStyle(color: AppColors.textSecondary)),
           ],
@@ -235,7 +235,7 @@ class _ProductCardState extends State<_ProductCard> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: _isPressed ? 0.12 : 0.06),
+              color: Colors.black.withOpacity(_isPressed ? 0.12 : 0.06),
               blurRadius: _isPressed ? 12 : 6,
               offset: const Offset(0, 2),
             ),
@@ -250,14 +250,14 @@ class _ProductCardState extends State<_ProductCard> {
                   height: 120,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: AppColors.lightGold.withValues(alpha: 0.3),
+                    color: AppColors.lightGold.withOpacity(0.3),
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
                   ),
                   child: Center(
                     child: Icon(
                       _getCategoryIcon(product.category),
                       size: 40,
-                      color: AppColors.darkGreen.withValues(alpha: 0.5),
+                      color: AppColors.darkGreen.withOpacity(0.5),
                     ),
                   ),
                 ),

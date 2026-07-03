@@ -1,4 +1,6 @@
+// Fixed app router
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/screens/splash_screen.dart';
@@ -17,7 +19,24 @@ import '../../features/products/presentation/screens/checkout_screen.dart';
 import '../../features/products/presentation/screens/order_confirmation_screen.dart';
 import '../../features/products/presentation/screens/order_history_screen.dart';
 
+import '../../features/seller/presentation/screens/onboarding_1.dart';
+import '../../features/seller/presentation/screens/onboarding_2.dart';
+import '../../features/seller/presentation/screens/onboarding_3.dart';
+import '../../features/seller/presentation/screens/seller_dashboard.dart';
+import '../../features/seller/presentation/screens/seller_product_list.dart';
+import '../../features/seller/presentation/screens/add_product_screen.dart';
+import '../../features/seller/presentation/screens/seller_order_list.dart';
+import '../../features/seller/presentation/screens/seller_order_details.dart';
+import '../../features/seller/presentation/screens/seller_earnings_screen.dart';
+import '../../features/seller/presentation/screens/write_review_screen.dart';
+import '../../features/seller/presentation/screens/seller_profile_screen.dart';
+
 import '../theme/saudi_theme.dart';
+
+import '../../features/products/presentation/screens/wishlist_screen.dart';
+import '../../features/products/presentation/screens/notifications_screen.dart';
+import '../../widgets/noon_bottom_nav.dart';
+import '../../cubits/shopping_cubit.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -43,6 +62,61 @@ final appRouter = GoRouter(
       builder: (context, state) => const ForgotPasswordScreen(),
     ),
 
+    // ── Onboarding ──────────────────────────────────────────────────────
+    GoRoute(
+      path: '/onboarding/1',
+      builder: (context, state) => const Onboarding1(),
+    ),
+    GoRoute(
+      path: '/onboarding/2',
+      builder: (context, state) => const Onboarding2(),
+    ),
+    GoRoute(
+      path: '/onboarding/3',
+      builder: (context, state) => const Onboarding3(),
+    ),
+
+    // ── Seller screens (standalone, no customer shell) ──────────────────
+    GoRoute(
+      path: '/provider-home',
+      builder: (context, state) => const SellerDashboard(),
+    ),
+    GoRoute(
+      path: '/seller/dashboard',
+      builder: (context, state) => const SellerDashboard(),
+    ),
+    GoRoute(
+      path: '/seller/products',
+      builder: (context, state) => const SellerProductList(),
+    ),
+    GoRoute(
+      path: '/seller/add-product',
+      builder: (context, state) => const AddProductScreen(),
+    ),
+    GoRoute(
+      path: '/seller/orders',
+      builder: (context, state) => const SellerOrderList(),
+    ),
+    GoRoute(
+      path: '/seller/orders/:id',
+      builder: (context, state) => const SellerOrderDetails(),
+    ),
+    GoRoute(
+      path: '/seller/earnings',
+      builder: (context, state) => const SellerEarningsScreen(),
+    ),
+    GoRoute(
+      path: '/seller/profile',
+      builder: (context, state) => const SellerProfileScreen(),
+    ),
+
+    // ── Review ──────────────────────────────────────────────────────────
+    GoRoute(
+      path: '/write-review',
+      builder: (context, state) => const WriteReviewScreen(),
+    ),
+
+    // ── Customer shell (bottom nav) ─────────────────────────────────────
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
       routes: [
@@ -50,57 +124,51 @@ final appRouter = GoRouter(
           path: '/',
           builder: (context, state) => const HomeScreen(),
         ),
-
+        GoRoute(
+          path: '/user-home',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        GoRoute(
+          path: '/admin-home',
+          builder: (context, state) => const HomeScreen(),
+        ),
         GoRoute(
           path: '/search',
           builder: (context, state) => const SearchScreen(),
         ),
-
         GoRoute(
           path: '/cart',
           builder: (context, state) => const CartScreen(),
         ),
-
         GoRoute(
           path: '/account',
           builder: (context, state) => const ProfileScreen(),
         ),
-
         GoRoute(
           path: '/products',
           builder: (context, state) => const ProductListScreen(),
         ),
-
         GoRoute(
           path: '/products/:id',
           builder: (context, state) => ProductDetailsScreen(
             productId: state.pathParameters['id'] ?? '',
           ),
         ),
-
         GoRoute(
           path: '/orders',
           builder: (context, state) => const OrderHistoryScreen(),
         ),
-
         GoRoute(
           path: '/checkout',
           builder: (context, state) => const CheckoutScreen(),
         ),
-
         GoRoute(
-          path: '/user-home',
-          builder: (context, state) => const HomeScreen(),
+          path: '/wishlist',
+          builder: (context, state) => const WishlistScreen(),
         ),
-
         GoRoute(
-          path: '/provider-home',
-          builder: (context, state) => const HomeScreen(),
-        ),
-
-        GoRoute(
-          path: '/admin-home',
-          builder: (context, state) => const HomeScreen(),
+          path: '/notifications',
+          builder: (context, state) => const NotificationsScreen(),
         ),
       ],
     ),
@@ -133,7 +201,6 @@ class _MainShellState extends State<MainShell> {
 
     if (location == '/' ||
         location == '/user-home' ||
-        location == '/provider-home' ||
         location == '/admin-home') {
       return 0;
     }
@@ -166,30 +233,14 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: widget.child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _calculateSelectedIndex(context),
-        onTap: (index) => _onItemTapped(index, context),
-        selectedItemColor: AppColors.darkGreen,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart),
-            label: 'Cart',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Account',
-          ),
-        ],
+      bottomNavigationBar: BlocBuilder<ShoppingCubit, ShoppingState>(
+        builder: (context, state) {
+          return NoonBottomNav(
+            currentIndex: _calculateSelectedIndex(context),
+            onTap: (index) => _onItemTapped(index, context),
+            cartBadge: state.cartCount > 0 ? state.cartCount : null,
+          );
+        },
       ),
     );
   }

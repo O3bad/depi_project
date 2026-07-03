@@ -94,7 +94,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen>
           Icon(
             Icons.shopping_bag_outlined,
             size: 80,
-            color: AppColors.darkGreen.withValues(alpha: 0.3),
+            color: AppColors.darkGreen.withOpacity(0.3),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -123,7 +123,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen>
             Icon(
               Icons.search_off,
               size: 48,
-              color: AppColors.darkGreen.withValues(alpha: 0.3),
+              color: AppColors.darkGreen.withOpacity(0.3),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -165,7 +165,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.darkGreen.withValues(alpha: 0.05),
+              color: AppColors.darkGreen.withOpacity(0.05),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Row(
